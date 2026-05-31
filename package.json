@@ -1,0 +1,30 @@
+{
+  "name": "hydrate-reservoir-simulation",
+  "version": "2.0.0",
+  "description": "水合物储层降压开采模拟系统 - 工程化版本",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "test": "node dist/test.js"
+  },
+  "keywords": [
+    "hydrate",
+    "reservoir",
+    "simulation",
+    "typescript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^12.10.0",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.41",
+    "typescript": "^5.9.3"
+  }
+}

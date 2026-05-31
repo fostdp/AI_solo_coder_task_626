@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>水合物储层降压开采模拟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌊 水合物储层降压开采模拟系统</h1>
+      <p class="subtitle">Hydrate Reservoir Depressurization Simulation v2.0</p>
+      <div class="mobile-status-bar">
+        <span id="mobileStatus" class="mobile-status status-idle">未运行</span>
+        <span class="mobile-version">v2.0.0</span>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="left-panel">
+        <div class="control-panel">
+          <h2>参数控制</h2>
+          
+          <div class="control-group">
+            <label>模拟名称</label>
+            <input type="text" id="simName" value="示例模拟">
+          </div>
+
+          <div class="control-group">
+            <label>井底压力 P_well (MPa)
+              <span class="value-display" id="pressureValue">5.0</span>
+            </label>
+            <input type="range" id="wellPressure" min="1" max="15" step="0.1" value="5">
+          </div>
+
+          <div class="control-group">
+            <label>地层温度 T (°C)
+              <span class="value-display" id="tempValue">15.0</span>
+            </label>
+            <input type="range" id="temperature" min="2" max="25" step="0.5" value="15">
+          </div>
+
+          <div class="control-group">
+            <label>初始水合物饱和度 S_h0 (%)
+              <span class="value-display" id="saturationValue">40</span>
+            </label>
+            <input type="range" id="initialSaturation" min="10" max="80" step="1" value="40">
+          </div>
+
+          <div class="control-group">
+            <label>储层深度 (m)
+              <span class="value-display" id="depthValue">500</span>
+            </label>
+            <input type="range" id="reservoirDepth" min="200" max="1500" step="50" value="500">
+          </div>
+
+          <div class="control-group">
+            <label>储层厚度 (m)
+              <span class="value-display" id="thicknessValue">50</span>
+            </label>
+            <input type="range" id="reservoirThickness" min="10" max="100" step="5" value="50">
+          </div>
+
+          <div class="control-group">
+            <label>孔隙度 φ
+              <span class="value-display" id="porosityValue">0.35</span>
+            </label>
+            <input type="range" id="porosity" min="0.1" max="0.6" step="0.01" value="0.35">
+          </div>
+
+          <div class="control-group">
+            <label>渗透率 K (mD)
+              <span class="value-display" id="permeabilityValue">100</span>
+            </label>
+            <input type="range" id="permeability" min="10" max="500" step="10" value="100">
+          </div>
+
+          <div class="control-group">
+            <label>储层岩性
+              <span class="value-display" id="lithologyValue">砂岩</span>
+            </label>
+            <select id="lithology" class="control-select">
+              <option value="sandstone">砂岩</option>
+              <option value="shale">泥岩</option>
+              <option value="limestone">石灰岩</option>
+              <option value="siltstone">粉砂岩</option>
+              <option value="coal">煤岩</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button id="startBtn" class="btn btn-primary">▶ 开始模拟</button>
+            <button id="pauseBtn" class="btn btn-warning">⏸ 暂停</button>
+            <button id="resetBtn" class="btn btn-secondary">↺ 重置</button>
+            <button id="saveBtn" class="btn btn-success">💾 保存结果</button>
+          </div>
+        </div>
+
+        <div class="results-panel">
+          <h2>实时数据</h2>
+          <div class="results-grid">
+            <div class="result-item">
+              <span class="result-label">模拟时间</span>
+              <span class="result-value" id="simTime">0.0 小时</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">分解前缘位置</span>
+              <span class="result-value" id="frontPos">0.0 m</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">产气速率</span>
+              <span class="result-value" id="gasRate">0.0 m³/d</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">产水速率</span>
+              <span class="result-value" id="waterRate">0.0 m³/d</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">累计产气</span>
+              <span class="result-value" id="cumGas">0.0 m³</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">累计产水</span>
+              <span class="result-value" id="cumWater">0.0 m³</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">平均水合物饱和度</span>
+              <span class="result-value" id="avgSaturation">40.0%</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">分解速率</span>
+              <span class="result-value" id="dissociationRate">0.0 kg/(s·m³)</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">平均温度</span>
+              <span class="result-value" id="avgTemperature">15.0 °C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-panel">
+          <h2>历史记录</h2>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="canvas-container">
+          <h2>储层剖面可视化</h2>
+          <canvas id="reservoirCanvas" width="900" height="500"></canvas>
+          <div class="canvas-legend">
+            <div class="legend-item">
+              <span class="legend-color" style="background: linear-gradient(90deg, #4a90a4, #87ceeb)"></span>
+              <span>水合物饱和度 (高→低)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #ff6b35"></span>
+              <span>分解前缘</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color" style="background: #2c3e50"></span>
+              <span>井筒</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-container">
+          <div class="chart-wrapper">
+            <h3>产气/产水速率曲线</h3>
+            <canvas id="rateChart" width="880" height="220"></canvas>
+          </div>
+          <div class="chart-wrapper">
+            <h3>累计产量曲线</h3>
+            <canvas id="cumChart" width="880" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
